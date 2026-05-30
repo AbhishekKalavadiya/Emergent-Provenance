@@ -20,10 +20,12 @@ import {
   Video,
   ArrowRight,
   Menu,
-  X
+  X,
+  Play
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import ProductDemo from '@/components/landing/ProductDemo';
 
 const features = [
   {
@@ -255,6 +257,26 @@ export default function LandingPage() {
               </Card>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Interactive Demo Section */}
+      <section id="demo" className="py-24 px-4 sm:px-6 lg:px-8 bg-[#0A0A0F]">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CCFF00]/10 border border-[#CCFF00]/20 mb-6">
+              <Play className="h-4 w-4 text-[#CCFF00]" />
+              <span className="text-sm text-[#CCFF00]">Interactive Demo</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">
+              See Provenance in Action
+            </h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Watch how easy it is to protect your content and monitor for unauthorized use
+            </p>
+          </div>
+
+          <ProductDemo />
         </div>
       </section>
 
