@@ -44,7 +44,7 @@ const platformIcons = {
 const platformColors = {
   youtube: 'bg-red-500/10 text-red-500',
   tiktok: 'bg-pink-500/10 text-pink-500',
-  soundcloud: 'bg-orange-500/10 text-orange-500',
+  soundcloud: 'bg-[#00E5FF]/10 text-[#00E5FF]',
 };
 
 function VoiceMonitorContent() {
@@ -104,7 +104,7 @@ function VoiceMonitorContent() {
         </div>
         <div className="bg-primary/10 rounded-lg px-4 py-2 self-start sm:self-auto">
           <p className="text-sm text-muted-foreground">Matches this month</p>
-          <p className="text-2xl font-bold text-primary">{monthlyMatches}</p>
+          <p className="text-2xl font-bold text-[#CCFF00]">{monthlyMatches}</p>
         </div>
       </div>
 
@@ -315,7 +315,7 @@ function VoiceMonitorContent() {
                           <span className="text-sm text-muted-foreground">Match confidence:</span>
                           <span className={`font-bold ${
                             alert.matchConfidence >= 90 ? 'text-destructive' :
-                            alert.matchConfidence >= 80 ? 'text-yellow-500' : 'text-muted-foreground'
+                            alert.matchConfidence >= 80 ? 'text-[#00E5FF]' : 'text-muted-foreground'
                           }`}>
                             {alert.matchConfidence}%
                           </span>

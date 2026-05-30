@@ -15,9 +15,9 @@ export default function SecurityGauge({ score = 0, size = 200 }) {
   const offset = circumference - (animatedScore / 100) * circumference;
   
   const getColor = () => {
-    if (score >= 70) return 'hsl(160, 60%, 45%)';
-    if (score >= 40) return 'hsl(43, 74%, 55%)';
-    return 'hsl(0, 62%, 50%)';
+    if (score >= 70) return '#CCFF00'; // Acid green - Good
+    if (score >= 40) return '#00E5FF'; // Cyber blue - Fair
+    return '#FF4444'; // Red - At Risk
   };
 
   const getLabel = () => {

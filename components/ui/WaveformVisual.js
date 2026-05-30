@@ -21,13 +21,14 @@ export default function WaveformVisual({ isPlaying = false, barCount = 20, heigh
       {bars.map((barHeight, index) => (
         <div
           key={index}
-          className={`w-1 bg-primary rounded-full transition-all duration-150 ${
+          className={`w-1 rounded-full transition-all duration-150 ${
             isPlaying ? 'waveform-bar' : ''
           }`}
           style={{
             height: `${barHeight * height}px`,
             animationDelay: `${index * 0.05}s`,
             opacity: isPlaying ? 1 : 0.5,
+            backgroundColor: '#CCFF00',
           }}
         />
       ))}

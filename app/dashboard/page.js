@@ -92,7 +92,7 @@ function DashboardContent() {
           <CardContent>
             <div className="text-4xl font-bold text-destructive">{contentViolations}</div>
             <p className="text-sm text-muted-foreground mt-1">Detected this month</p>
-            <Link href="/fingerprint" className="text-sm text-primary hover:underline flex items-center gap-1 mt-3">
+            <Link href="/fingerprint" className="text-sm text-primary hover:text-[#B3E600] flex items-center gap-1 mt-3">
               View all <ChevronRight className="h-3 w-3" />
             </Link>
           </CardContent>
@@ -103,15 +103,15 @@ function DashboardContent() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base font-medium">Voice Matches</CardTitle>
-              <div className="h-8 w-8 rounded-lg bg-yellow-500/10 flex items-center justify-center">
-                <Mic className="h-4 w-4 text-yellow-500" />
+              <div className="h-8 w-8 rounded-lg bg-[#00E5FF]/10 flex items-center justify-center">
+                <Mic className="h-4 w-4 text-[#00E5FF]" />
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold text-yellow-500">{voiceMatches}</div>
+            <div className="text-4xl font-bold text-[#00E5FF]">{voiceMatches}</div>
             <p className="text-sm text-muted-foreground mt-1">Pending review</p>
-            <Link href="/voice-monitor" className="text-sm text-primary hover:underline flex items-center gap-1 mt-3">
+            <Link href="/voice-monitor" className="text-sm text-primary hover:text-[#B3E600] flex items-center gap-1 mt-3">
               View all <ChevronRight className="h-3 w-3" />
             </Link>
           </CardContent>
@@ -137,8 +137,8 @@ function DashboardContent() {
                 <AreaChart data={mockThreatTimeline}>
                   <defs>
                     <linearGradient id="colorThreats" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(263, 70%, 58%)" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(263, 70%, 58%)" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#CCFF00" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#CCFF00" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -164,7 +164,7 @@ function DashboardContent() {
                   <Area 
                     type="monotone" 
                     dataKey="threats" 
-                    stroke="hsl(263, 70%, 58%)" 
+                    stroke="#CCFF00" 
                     fillOpacity={1} 
                     fill="url(#colorThreats)" 
                     strokeWidth={2}
