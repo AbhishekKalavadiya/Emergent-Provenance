@@ -13,7 +13,7 @@ import {
   User,
   Image as ImageIcon,
   Flag,
-  ChevronRight
+  Loader2
 } from 'lucide-react';
 import { AuthProvider } from '@/lib/authContext';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -21,7 +21,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import WaveformVisual from '@/components/ui/WaveformVisual';
-import { mockVoiceAlerts } from '@/lib/mockData';
 
 const platformIcons = {
   youtube: (
@@ -48,27 +47,41 @@ const platformColors = {
 };
 
 function VoiceMonitorContent() {
-  const [alerts, setAlerts] = useState(mockVoiceAlerts);
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [voiceSample, setVoiceSample] = useState(null);
   const [profilePhoto, setProfilePhoto] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playingAlertId, setPlayingAlertId] = useState(null);
 
-  // Check for stored data
   useEffect(() => {
-    const onboardingData = localStorage.getItem('provenance_onboarding_data');
-    if (onboardingData) {
-      const data = JSON.parse(onboardingData);
-      if (data.voiceSample) {
-        setVoiceSample({ name: data.voiceSample });
-      }
+    fetchVoiceAlerts();
+    // Check for stored voice sample
+    const hasVoice = localStorage.getItem('provenance_voice_registered');
+    if (hasVoice) {
+      setVoiceSample({ name: 'voice_sample.mp3' });
     }
   }, []);
+
+  const fetchVoiceAlerts = async () => {
+    try {
+      const res = await fetch('/api?path=voice-alerts');
+      const data = await res.json();
+      if (data.success) {
+        setAlerts(data.data || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch voice alerts:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleVoiceUpload = (e) => {
     const file = e.target.files?.[0];
     if (file) {
       setVoiceSample(file);
+      localStorage.setItem('provenance_voice_registered', 'true');
     }
   };
 
@@ -79,17 +92,35 @@ function VoiceMonitorContent() {
     }
   };
 
-  const handleAlertAction = (alertId, action) => {
-    setAlerts(prev => prev.map(alert => {
-      if (alert.id === alertId) {
-        return { ...alert, status: action };
-      }
-      return alert;
-    }));
+  const handleAlertAction = async (alertId, action) => {
+    try {
+      await fetch(`/api?path=voice-alerts/${alertId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: action }),
+      });
+      
+      setAlerts(prev => prev.map(alert => {
+        if (alert.id === alertId) {
+          return { ...alert, status: action };
+        }
+        return alert;
+      }));
+    } catch (error) {
+      console.error('Failed to update alert:', error);
+    }
   };
 
   const pendingAlerts = alerts.filter(a => a.status === 'pending');
   const monthlyMatches = alerts.length;
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -231,130 +262,142 @@ function VoiceMonitorContent() {
                 <CardTitle className="text-base">Voice Match Alerts</CardTitle>
                 <CardDescription>{pendingAlerts.length} alerts pending review</CardDescription>
               </div>
-              <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/30">
-                {pendingAlerts.length} New
-              </Badge>
+              {pendingAlerts.length > 0 && (
+                <Badge variant="outline" className="bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/30">
+                  {pendingAlerts.length} New
+                </Badge>
+              )}
             </div>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4 max-h-[600px] overflow-y-auto">
-              {alerts.map((alert) => (
-                <div 
-                  key={alert.id}
-                  className={`border rounded-lg p-4 transition-colors ${
-                    alert.status === 'pending' 
-                      ? 'border-yellow-500/30 bg-yellow-500/5' 
-                      : alert.status === 'flagged'
-                        ? 'border-destructive/30 bg-destructive/5'
-                        : 'border-border bg-muted/30'
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    {/* Platform Icon */}
-                    <div className={`h-12 w-12 rounded-lg flex items-center justify-center flex-shrink-0 ${platformColors[alert.platform]}`}>
-                      {platformIcons[alert.platform]}
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="capitalize font-medium">{alert.platform}</span>
-                        <span className="text-xs text-muted-foreground">• {alert.detectedDate}</span>
-                        {alert.status === 'flagged' && (
-                          <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs">
-                            Flagged
-                          </Badge>
-                        )}
-                        {alert.status === 'dismissed' && (
-                          <Badge variant="outline" className="text-xs">Dismissed</Badge>
-                        )}
-                        {alert.status === 'mine' && (
-                          <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/30 text-xs">
-                            Mine
-                          </Badge>
-                        )}
+            {alerts.length > 0 ? (
+              <div className="space-y-4 max-h-[600px] overflow-y-auto">
+                {alerts.map((alert) => (
+                  <div 
+                    key={alert.id}
+                    className={`border rounded-lg p-4 transition-colors ${
+                      alert.status === 'pending' 
+                        ? 'border-[#00E5FF]/30 bg-[#00E5FF]/5' 
+                        : alert.status === 'flagged'
+                          ? 'border-destructive/30 bg-destructive/5'
+                          : 'border-border bg-muted/30'
+                    }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      {/* Platform Icon */}
+                      <div className={`h-12 w-12 rounded-lg flex items-center justify-center flex-shrink-0 ${platformColors[alert.platform] || 'bg-muted'}`}>
+                        {platformIcons[alert.platform]}
                       </div>
-                      <h3 className="font-medium mb-1 truncate">{alert.title}</h3>
-                      <a 
-                        href={alert.url} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="text-sm text-primary hover:underline flex items-center gap-1 mb-2"
-                      >
-                        {alert.url.slice(0, 40)}...
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
 
-                      {/* Waveform Preview */}
-                      <div className="bg-muted/50 rounded-lg p-2 mb-3 flex items-center gap-3">
-                        <Button 
-                          variant="ghost" 
-                          size="icon"
-                          className="h-8 w-8 flex-shrink-0"
-                          onClick={() => setPlayingAlertId(playingAlertId === alert.id ? null : alert.id)}
-                        >
-                          {playingAlertId === alert.id ? (
-                            <Pause className="h-4 w-4" />
-                          ) : (
-                            <Play className="h-4 w-4" />
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="capitalize font-medium">{alert.platform}</span>
+                          <span className="text-xs text-muted-foreground">• {alert.detectedDate}</span>
+                          {alert.status === 'flagged' && (
+                            <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs">
+                              Flagged
+                            </Badge>
                           )}
-                        </Button>
-                        <div className="flex-1">
-                          <WaveformVisual 
-                            isPlaying={playingAlertId === alert.id} 
-                            barCount={30} 
-                            height={30} 
-                          />
-                        </div>
-                        <span className="text-xs text-muted-foreground flex-shrink-0">{alert.duration}</span>
-                      </div>
-
-                      {/* Match Confidence & Actions */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-muted-foreground">Match confidence:</span>
-                          <span className={`font-bold ${
-                            alert.matchConfidence >= 90 ? 'text-destructive' :
-                            alert.matchConfidence >= 80 ? 'text-[#00E5FF]' : 'text-muted-foreground'
-                          }`}>
-                            {alert.matchConfidence}%
-                          </span>
-                        </div>
-
-                        {alert.status === 'pending' && (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Button 
-                              variant="destructive" 
-                              size="sm"
-                              className="gap-1 text-xs sm:text-sm"
-                              onClick={() => handleAlertAction(alert.id, 'flagged')}
-                            >
-                              <Flag className="h-3 w-3" /> Flag
-                            </Button>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="text-xs sm:text-sm"
-                              onClick={() => handleAlertAction(alert.id, 'mine')}
-                            >
+                          {alert.status === 'dismissed' && (
+                            <Badge variant="outline" className="text-xs">Dismissed</Badge>
+                          )}
+                          {alert.status === 'mine' && (
+                            <Badge variant="outline" className="bg-[#CCFF00]/10 text-[#CCFF00] border-[#CCFF00]/30 text-xs">
                               Mine
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              className="text-xs sm:text-sm"
-                              onClick={() => handleAlertAction(alert.id, 'dismissed')}
-                            >
-                              Dismiss
-                            </Button>
+                            </Badge>
+                          )}
+                        </div>
+                        <h3 className="font-medium mb-1 truncate">{alert.title}</h3>
+                        <a 
+                          href={alert.url} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-sm text-primary hover:underline flex items-center gap-1 mb-2"
+                        >
+                          {alert.url?.slice(0, 40)}...
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+
+                        {/* Waveform Preview */}
+                        <div className="bg-muted/50 rounded-lg p-2 mb-3 flex items-center gap-3">
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            className="h-8 w-8 flex-shrink-0"
+                            onClick={() => setPlayingAlertId(playingAlertId === alert.id ? null : alert.id)}
+                          >
+                            {playingAlertId === alert.id ? (
+                              <Pause className="h-4 w-4" />
+                            ) : (
+                              <Play className="h-4 w-4" />
+                            )}
+                          </Button>
+                          <div className="flex-1">
+                            <WaveformVisual 
+                              isPlaying={playingAlertId === alert.id} 
+                              barCount={30} 
+                              height={30} 
+                            />
                           </div>
-                        )}
+                          <span className="text-xs text-muted-foreground flex-shrink-0">{alert.duration}</span>
+                        </div>
+
+                        {/* Match Confidence & Actions */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-muted-foreground">Match confidence:</span>
+                            <span className={`font-bold ${
+                              alert.matchConfidence >= 90 ? 'text-destructive' :
+                              alert.matchConfidence >= 80 ? 'text-[#00E5FF]' : 'text-muted-foreground'
+                            }`}>
+                              {alert.matchConfidence}%
+                            </span>
+                          </div>
+
+                          {alert.status === 'pending' && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Button 
+                                variant="destructive" 
+                                size="sm"
+                                className="gap-1 text-xs sm:text-sm"
+                                onClick={() => handleAlertAction(alert.id, 'flagged')}
+                              >
+                                <Flag className="h-3 w-3" /> Flag
+                              </Button>
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                className="text-xs sm:text-sm"
+                                onClick={() => handleAlertAction(alert.id, 'mine')}
+                              >
+                                Mine
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                className="text-xs sm:text-sm"
+                                onClick={() => handleAlertAction(alert.id, 'dismissed')}
+                              >
+                                Dismiss
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
+                ))}
+              </div>
+            ) : (
+              <div className="h-48 flex items-center justify-center text-muted-foreground">
+                <div className="text-center">
+                  <Mic className="h-12 w-12 mx-auto mb-2 opacity-20" />
+                  <p>No voice matches detected</p>
+                  <p className="text-sm">Upload a voice sample to start monitoring</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
