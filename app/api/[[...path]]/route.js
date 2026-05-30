@@ -49,15 +49,239 @@ export async function GET(request) {
       return NextResponse.json({ status: 'ok', timestamp: new Date().toISOString() });
     }
 
+    // Seed mock data endpoint
+    if (pathParts[0] === 'seed-mock-data') {
+      // Clear existing data
+      await db.collection('protected_content').deleteMany({});
+      await db.collection('voice_alerts').deleteMany({});
+      
+      // Add mock content
+      const mockContents = [
+        {
+          id: uuidv4(),
+          name: 'Product Launch Script 2025.txt',
+          type: 'text',
+          fileSize: '12.4 KB',
+          fingerprintId: generateFingerprintId(),
+          status: 'confirmed_violation',
+          dateRegistered: new Date(Date.now() - 604800000).toISOString().split('T')[0],
+          createdAt: new Date(Date.now() - 604800000),
+          aiFingerprint: {
+            keyPhrases: ['innovative solution', 'market disruption', 'cutting-edge technology'],
+            sentiment: 'positive',
+            contentHash: 'sha256:a3f5d9e7c2b1...'
+          },
+          originalContent: 'Introducing our revolutionary product that will transform the industry...',
+          matchDetails: {
+            url: 'https://competitor-blog.com/article/new-product-launch',
+            similarity: 92,
+            detectedDate: new Date(Date.now() - 86400000).toISOString().split('T')[0]
+          }
+        },
+        {
+          id: uuidv4(),
+          name: 'Brand Logo Design.png',
+          type: 'image',
+          fileSize: '2.8 MB',
+          fingerprintId: generateFingerprintId(),
+          status: 'possible_match',
+          dateRegistered: new Date(Date.now() - 1209600000).toISOString().split('T')[0],
+          createdAt: new Date(Date.now() - 1209600000),
+          aiFingerprint: {
+            visualHash: 'phash:d8f7e6c5b4a3...',
+            dominantColors: ['#CCFF00', '#00E5FF', '#05050A'],
+            objects: ['logo', 'text', 'geometric shapes']
+          },
+          matchDetails: {
+            url: 'https://design-marketplace.com/assets/logo-12345',
+            similarity: 78,
+            detectedDate: new Date(Date.now() - 259200000).toISOString().split('T')[0]
+          }
+        },
+        {
+          id: uuidv4(),
+          name: 'Podcast Theme Music.mp3',
+          type: 'audio',
+          fileSize: '5.2 MB',
+          fingerprintId: generateFingerprintId(),
+          status: 'protected',
+          dateRegistered: new Date(Date.now() - 432000000).toISOString().split('T')[0],
+          createdAt: new Date(Date.now() - 432000000),
+          aiFingerprint: {
+            audioHash: 'chromaprint:f9e8d7c6b5a4...',
+            duration: '2:34',
+            bpm: 128,
+            key: 'C Minor'
+          },
+          originalContent: null
+        }
+      ];
+      await db.collection('protected_content').insertMany(mockContents);
+
+      // Add mock voice alerts
+      const mockVoiceAlerts = [
+        {
+          id: uuidv4(),
+          platform: 'youtube',
+          title: 'AI Voice Clone Tutorial - How to Sound Like Anyone',
+          url: 'https://youtube.com/watch?v=mockId12345',
+          matchConfidence: 94,
+          duration: '3:42',
+          detectedDate: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+          status: 'pending',
+          createdAt: new Date(Date.now() - 86400000),
+        },
+        {
+          id: uuidv4(),
+          platform: 'tiktok',
+          title: 'Brand Commercial with Deepfake Voice',
+          url: 'https://tiktok.com/@creator/video/mockId67890',
+          matchConfidence: 87,
+          duration: '0:45',
+          detectedDate: new Date(Date.now() - 172800000).toISOString().split('T')[0],
+          status: 'pending',
+          createdAt: new Date(Date.now() - 172800000),
+        },
+        {
+          id: uuidv4(),
+          platform: 'soundcloud',
+          title: 'Podcast Episode 42 - Guest Interview (Possible Clone)',
+          url: 'https://soundcloud.com/podcast-show/episode-42-mock',
+          matchConfidence: 76,
+          duration: '12:18',
+          detectedDate: new Date(Date.now() - 259200000).toISOString().split('T')[0],
+          status: 'pending',
+          createdAt: new Date(Date.now() - 259200000),
+        }
+      ];
+      await db.collection('voice_alerts').insertMany(mockVoiceAlerts);
+
+      return NextResponse.json({ 
+        success: true, 
+        message: 'Mock data seeded successfully',
+        contentCount: mockContents.length,
+        alertsCount: mockVoiceAlerts.length
+      });
+    }
+
     // Get protected content
     if (pathParts[0] === 'content') {
       const contents = await db.collection('protected_content').find({}).sort({ createdAt: -1 }).toArray();
+      
+      // If no content exists, create mock data
+      if (contents.length === 0) {
+        const mockContents = [
+          {
+            id: uuidv4(),
+            name: 'Product Launch Script 2025.txt',
+            type: 'text',
+            fileSize: '12.4 KB',
+            fingerprintId: generateFingerprintId(),
+            status: 'confirmed_violation',
+            dateRegistered: new Date(Date.now() - 604800000).toISOString().split('T')[0], // 7 days ago
+            createdAt: new Date(Date.now() - 604800000),
+            aiFingerprint: {
+              keyPhrases: ['innovative solution', 'market disruption', 'cutting-edge technology'],
+              sentiment: 'positive',
+              contentHash: 'sha256:a3f5d9e7c2b1...'
+            },
+            originalContent: 'Introducing our revolutionary product that will transform the industry...',
+            matchDetails: {
+              url: 'https://competitor-blog.com/article/new-product-launch',
+              similarity: 92,
+              detectedDate: new Date(Date.now() - 86400000).toISOString().split('T')[0]
+            }
+          },
+          {
+            id: uuidv4(),
+            name: 'Brand Logo Design.png',
+            type: 'image',
+            fileSize: '2.8 MB',
+            fingerprintId: generateFingerprintId(),
+            status: 'possible_match',
+            dateRegistered: new Date(Date.now() - 1209600000).toISOString().split('T')[0], // 14 days ago
+            createdAt: new Date(Date.now() - 1209600000),
+            aiFingerprint: {
+              visualHash: 'phash:d8f7e6c5b4a3...',
+              dominantColors: ['#CCFF00', '#00E5FF', '#05050A'],
+              objects: ['logo', 'text', 'geometric shapes']
+            },
+            matchDetails: {
+              url: 'https://design-marketplace.com/assets/logo-12345',
+              similarity: 78,
+              detectedDate: new Date(Date.now() - 259200000).toISOString().split('T')[0]
+            }
+          },
+          {
+            id: uuidv4(),
+            name: 'Podcast Theme Music.mp3',
+            type: 'audio',
+            fileSize: '5.2 MB',
+            fingerprintId: generateFingerprintId(),
+            status: 'protected',
+            dateRegistered: new Date(Date.now() - 432000000).toISOString().split('T')[0], // 5 days ago
+            createdAt: new Date(Date.now() - 432000000),
+            aiFingerprint: {
+              audioHash: 'chromaprint:f9e8d7c6b5a4...',
+              duration: '2:34',
+              bpm: 128,
+              key: 'C Minor'
+            },
+            originalContent: null
+          }
+        ];
+        await db.collection('protected_content').insertMany(mockContents);
+        return NextResponse.json({ success: true, data: mockContents });
+      }
+      
       return NextResponse.json({ success: true, data: contents });
     }
 
     // Get voice alerts
     if (pathParts[0] === 'voice-alerts') {
       const alerts = await db.collection('voice_alerts').find({}).sort({ detectedDate: -1 }).toArray();
+      
+      // If no alerts exist, create mock data
+      if (alerts.length === 0) {
+        const mockVoiceAlerts = [
+          {
+            id: uuidv4(),
+            platform: 'youtube',
+            title: 'AI Voice Clone Tutorial - How to Sound Like Anyone',
+            url: 'https://youtube.com/watch?v=mockId12345',
+            matchConfidence: 94,
+            duration: '3:42',
+            detectedDate: new Date(Date.now() - 86400000).toISOString().split('T')[0], // 1 day ago
+            status: 'pending',
+            createdAt: new Date(Date.now() - 86400000),
+          },
+          {
+            id: uuidv4(),
+            platform: 'tiktok',
+            title: 'Brand Commercial with Deepfake Voice',
+            url: 'https://tiktok.com/@creator/video/mockId67890',
+            matchConfidence: 87,
+            duration: '0:45',
+            detectedDate: new Date(Date.now() - 172800000).toISOString().split('T')[0], // 2 days ago
+            status: 'pending',
+            createdAt: new Date(Date.now() - 172800000),
+          },
+          {
+            id: uuidv4(),
+            platform: 'soundcloud',
+            title: 'Podcast Episode 42 - Guest Interview (Possible Clone)',
+            url: 'https://soundcloud.com/podcast-show/episode-42-mock',
+            matchConfidence: 76,
+            duration: '12:18',
+            detectedDate: new Date(Date.now() - 259200000).toISOString().split('T')[0], // 3 days ago
+            status: 'pending',
+            createdAt: new Date(Date.now() - 259200000),
+          }
+        ];
+        await db.collection('voice_alerts').insertMany(mockVoiceAlerts);
+        return NextResponse.json({ success: true, data: mockVoiceAlerts });
+      }
+      
       return NextResponse.json({ success: true, data: alerts });
     }
 
