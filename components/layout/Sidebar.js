@@ -9,7 +9,8 @@ import {
   Settings, 
   Shield,
   LogOut,
-  X
+  X,
+  FileText
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/fingerprint', icon: Fingerprint, label: 'Content Fingerprint' },
   { href: '/voice-monitor', icon: Mic, label: 'Voice Monitor' },
+  { href: '/reports', icon: FileText, label: 'Reports' },
   { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
