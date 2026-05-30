@@ -94,21 +94,21 @@ function VoiceMonitorContent() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Mic className="h-7 w-7 text-primary" />
+          <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+            <Mic className="h-6 md:h-7 w-6 md:w-7 text-primary" />
             Voice & Likeness Monitor
           </h1>
-          <p className="text-muted-foreground mt-1">Protect your voice and identity across platforms</p>
+          <p className="text-sm md:text-base text-muted-foreground mt-1">Protect your voice and identity across platforms</p>
         </div>
-        <div className="bg-primary/10 rounded-lg px-4 py-2">
+        <div className="bg-primary/10 rounded-lg px-4 py-2 self-start sm:self-auto">
           <p className="text-sm text-muted-foreground">Matches this month</p>
           <p className="text-2xl font-bold text-primary">{monthlyMatches}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
         {/* Identity Vault */}
         <Card className="border-border lg:col-span-1">
           <CardHeader>
@@ -310,7 +310,7 @@ function VoiceMonitorContent() {
                       </div>
 
                       {/* Match Confidence & Actions */}
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-muted-foreground">Match confidence:</span>
                           <span className={`font-bold ${
@@ -322,25 +322,27 @@ function VoiceMonitorContent() {
                         </div>
 
                         {alert.status === 'pending' && (
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <Button 
                               variant="destructive" 
                               size="sm"
-                              className="gap-1"
+                              className="gap-1 text-xs sm:text-sm"
                               onClick={() => handleAlertAction(alert.id, 'flagged')}
                             >
-                              <Flag className="h-3 w-3" /> Flag as Violation
+                              <Flag className="h-3 w-3" /> Flag
                             </Button>
                             <Button 
                               variant="outline" 
                               size="sm"
+                              className="text-xs sm:text-sm"
                               onClick={() => handleAlertAction(alert.id, 'mine')}
                             >
-                              Mark as Mine
+                              Mine
                             </Button>
                             <Button 
                               variant="ghost" 
                               size="sm"
+                              className="text-xs sm:text-sm"
                               onClick={() => handleAlertAction(alert.id, 'dismissed')}
                             >
                               Dismiss

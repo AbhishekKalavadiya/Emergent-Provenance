@@ -141,11 +141,11 @@ function FingerprintContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Fingerprint className="h-7 w-7 text-primary" />
+        <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+          <Fingerprint className="h-6 md:h-7 w-6 md:w-7 text-primary" />
           Content Fingerprinting
         </h1>
-        <p className="text-muted-foreground mt-1">Protect your content with unique digital fingerprints</p>
+        <p className="text-sm md:text-base text-muted-foreground mt-1">Protect your content with unique digital fingerprints</p>
       </div>
 
       {/* Upload Area */}
@@ -252,7 +252,8 @@ function FingerprintContent() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border">
@@ -313,7 +314,7 @@ function FingerprintContent() {
                             className="gap-1 text-yellow-500 hover:text-yellow-400"
                             onClick={() => setSelectedMatch(content)}
                           >
-                            <Eye className="h-3 w-3" /> View Match
+                            <Eye className="h-3 w-3" /> View
                           </Button>
                         )}
                         <Button 
@@ -329,7 +330,7 @@ function FingerprintContent() {
                               Scanning...
                             </>
                           ) : (
-                            <><Search className="h-3 w-3" /> Scan Web</>
+                            <><Search className="h-3 w-3" /> Scan</>
                           )}
                         </Button>
                       </div>
@@ -338,6 +339,71 @@ function FingerprintContent() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="md:hidden space-y-3">
+            {protectedContent.map((content) => (
+              <div key={content.id} className="border border-border rounded-lg p-4 space-y-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+                      {getTypeIcon(content.type)}
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">{content.name}</p>
+                      <p className="text-xs text-muted-foreground">{content.type} • {content.fileSize}</p>
+                    </div>
+                  </div>
+                  {getStatusBadge(content.status)}
+                </div>
+                
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{content.dateRegistered}</span>
+                  <div className="flex items-center gap-1">
+                    <code className="font-mono text-xs text-primary">{content.fingerprintId}</code>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-6 w-6"
+                      onClick={() => copyToClipboard(content.fingerprintId)}
+                    >
+                      {copiedId === content.fingerprintId ? (
+                        <Check className="h-3 w-3 text-green-500" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  {(content.status === 'possible_match' || content.status === 'confirmed_violation') && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="flex-1 gap-1 text-yellow-500"
+                      onClick={() => setSelectedMatch(content)}
+                    >
+                      <Eye className="h-3 w-3" /> View Match
+                    </Button>
+                  )}
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="flex-1 gap-1"
+                    onClick={() => handleScanWeb(content.id)}
+                    disabled={scanningId === content.id}
+                  >
+                    {scanningId === content.id ? (
+                      <><div className="animate-spin rounded-full h-3 w-3 border-b-2 border-primary"></div> Scanning</>
+                    ) : (
+                      <><Search className="h-3 w-3" /> Scan Web</>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
         </CardContent>
       </Card>

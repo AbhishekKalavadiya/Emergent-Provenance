@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, User } from 'lucide-react';
+import { Bell, User, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/lib/authContext';
 import { Button } from '@/components/ui/button';
@@ -12,18 +12,27 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { mockDashboardAlerts } from '@/lib/mockData';
 
-export default function Navbar() {
+export default function Navbar({ onMenuClick }) {
   const { user } = useAuth();
   const unreadCount = mockDashboardAlerts.filter(a => !a.read).length;
   const [showNotifications, setShowNotifications] = useState(false);
 
   return (
-    <header className="h-16 bg-card border-b border-border flex items-center justify-between px-6 sticky top-0 z-30">
-      <div className="flex items-center gap-4">
-        <h1 className="text-lg font-semibold text-foreground">Security Dashboard</h1>
+    <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
+      <div className="flex items-center gap-3">
+        {/* Mobile menu button */}
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="lg:hidden"
+          onClick={onMenuClick}
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+        <h1 className="text-base md:text-lg font-semibold text-foreground">Security Dashboard</h1>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 md:gap-3">
         {/* Notifications */}
         <DropdownMenu open={showNotifications} onOpenChange={setShowNotifications}>
           <DropdownMenuTrigger asChild>
@@ -36,7 +45,7 @@ export default function Navbar() {
               )}
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent align="end" className="w-72 md:w-80">
             <div className="px-3 py-2 border-b border-border">
               <h3 className="font-semibold">Notifications</h3>
             </div>
@@ -44,11 +53,11 @@ export default function Navbar() {
               {mockDashboardAlerts.slice(0, 5).map((alert) => (
                 <DropdownMenuItem key={alert.id} className="flex flex-col items-start px-3 py-2 cursor-pointer">
                   <div className="flex items-center gap-2 w-full">
-                    <div className={`w-2 h-2 rounded-full ${
+                    <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
                       alert.severity === 'high' ? 'bg-destructive' :
                       alert.severity === 'medium' ? 'bg-yellow-500' : 'bg-muted-foreground'
                     }`} />
-                    <span className={`text-sm flex-1 ${!alert.read ? 'font-medium' : ''}`}>
+                    <span className={`text-sm flex-1 line-clamp-2 ${!alert.read ? 'font-medium' : ''}`}>
                       {alert.message.slice(0, 50)}...
                     </span>
                   </div>
@@ -62,11 +71,11 @@ export default function Navbar() {
         {/* User menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="gap-2">
+            <Button variant="ghost" className="gap-2 px-2 md:px-3">
               <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
                 <User className="h-4 w-4 text-primary" />
               </div>
-              <span className="hidden md:inline">{user?.name || 'User'}</span>
+              <span className="hidden md:inline text-sm">{user?.name || 'User'}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

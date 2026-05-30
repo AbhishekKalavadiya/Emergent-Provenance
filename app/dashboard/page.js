@@ -54,21 +54,21 @@ function DashboardContent() {
   return (
     <div className="space-y-6">
       {/* Quick Actions */}
-      <div className="flex flex-wrap gap-3">
-        <Link href="/fingerprint">
-          <Button className="gap-2">
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Link href="/fingerprint" className="flex-1 sm:flex-none">
+          <Button className="gap-2 w-full sm:w-auto">
             <Fingerprint className="h-4 w-4" /> Fingerprint New Content
           </Button>
         </Link>
-        <Link href="/voice-monitor">
-          <Button variant="outline" className="gap-2">
+        <Link href="/voice-monitor" className="flex-1 sm:flex-none">
+          <Button variant="outline" className="gap-2 w-full sm:w-auto">
             <Mic className="h-4 w-4" /> Upload Voice Sample
           </Button>
         </Link>
       </div>
 
       {/* Top Row - Score and Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {/* Security Score */}
         <Card className="border-border fade-in stagger-1">
           <CardHeader className="pb-2">
@@ -119,7 +119,7 @@ function DashboardContent() {
       </div>
 
       {/* Bottom Row - Chart and Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         {/* Threat Timeline */}
         <Card className="border-border fade-in stagger-4">
           <CardHeader>
