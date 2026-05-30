@@ -15,7 +15,7 @@ function HomeContent() {
       } else if (user && !isOnboarded) {
         router.push('/onboarding');
       } else {
-        router.push('/login');
+        router.push('/landing');
       }
     }
   }, [user, loading, isOnboarded, router]);
