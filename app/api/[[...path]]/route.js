@@ -64,6 +64,35 @@ export async function GET(request) {
     // Get all alerts (for dashboard)
     if (pathParts[0] === 'alerts') {
       const alerts = await db.collection('alerts').find({}).sort({ createdAt: -1 }).limit(20).toArray();
+      
+      // If no alerts exist, create welcome alerts
+      if (alerts.length === 0) {
+        const welcomeAlerts = [
+          {
+            id: uuidv4(),
+            type: 'content',
+            severity: 'low',
+            message: 'Welcome to Provenance! Start by fingerprinting your first piece of content.',
+            read: false,
+            createdAt: new Date(),
+          },
+          {
+            id: uuidv4(),
+            type: 'voice',
+            severity: 'low', 
+            message: 'Tip: Upload a voice sample to enable voice clone detection.',
+            read: false,
+            createdAt: new Date(Date.now() - 60000),
+          }
+        ];
+        await db.collection('alerts').insertMany(welcomeAlerts);
+        const formattedAlerts = welcomeAlerts.map(a => ({
+          ...a,
+          timestamp: formatTimestamp(new Date(a.createdAt))
+        }));
+        return NextResponse.json({ success: true, data: formattedAlerts });
+      }
+      
       // Update timestamps
       const formattedAlerts = alerts.map(a => ({
         ...a,
@@ -307,6 +336,16 @@ export async function POST(request) {
 
       const analysis = await analyzeContent(content, type || 'fingerprint');
       return NextResponse.json({ success: true, data: analysis });
+    }
+
+    // Mark alert as read
+    if (pathParts[0] === 'alerts' && pathParts[1] && pathParts[2] === 'read') {
+      const alertId = pathParts[1];
+      await db.collection('alerts').updateOne(
+        { id: alertId },
+        { $set: { read: true } }
+      );
+      return NextResponse.json({ success: true });
     }
 
     // Update voice alert status

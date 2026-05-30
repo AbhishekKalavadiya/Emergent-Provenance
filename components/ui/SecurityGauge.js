@@ -6,60 +6,81 @@ export default function SecurityGauge({ score = 0, size = 200 }) {
   const [animatedScore, setAnimatedScore] = useState(0);
   
   useEffect(() => {
-    const timer = setTimeout(() => setAnimatedScore(score), 100);
-    return () => clearTimeout(timer);
+    // Animate score from 0 to target
+    let current = 0;
+    const increment = score / 30;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= score) {
+        current = score;
+        clearInterval(timer);
+      }
+      setAnimatedScore(Math.round(current));
+    }, 30);
+    
+    return () => clearInterval(timer);
   }, [score]);
 
-  const radius = (size - 20) / 2;
-  const circumference = radius * Math.PI;
-  const offset = circumference - (animatedScore / 100) * circumference;
-  
   const getColor = () => {
-    if (score >= 70) return '#CCFF00'; // Acid green - Good
-    if (score >= 40) return '#00E5FF'; // Cyber blue - Fair
+    if (animatedScore >= 70) return '#CCFF00'; // Acid green - Good
+    if (animatedScore >= 40) return '#00E5FF'; // Cyber blue - Fair
     return '#FF4444'; // Red - At Risk
   };
 
   const getLabel = () => {
-    if (score >= 70) return 'Good';
-    if (score >= 40) return 'Fair';
+    if (animatedScore >= 70) return 'Good';
+    if (animatedScore >= 40) return 'Fair';
     return 'At Risk';
   };
 
+  // Calculate progress for the circular arc
+  const radius = 70;
+  const circumference = 2 * Math.PI * radius;
+  const progress = (animatedScore / 100) * circumference;
+  const dashOffset = circumference - progress;
+
   return (
-    <div className="relative inline-flex items-center justify-center gauge-glow">
-      <svg width={size} height={size / 2 + 20} className="transform -rotate-90">
-        {/* Background arc */}
+    <div className="relative flex flex-col items-center justify-center" style={{ width: size, height: size }}>
+      {/* Background circle */}
+      <svg 
+        className="absolute transform -rotate-90" 
+        width={size} 
+        height={size}
+        viewBox="0 0 180 180"
+      >
+        {/* Background track */}
         <circle
-          cx={size / 2}
-          cy={size / 2}
+          cx="90"
+          cy="90"
           r={radius}
           fill="none"
-          stroke="hsl(var(--muted))"
+          stroke="rgba(255,255,255,0.1)"
           strokeWidth="12"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={0}
-          className="origin-center"
-          style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
         />
         {/* Progress arc */}
         <circle
-          cx={size / 2}
-          cy={size / 2}
+          cx="90"
+          cy="90"
           r={radius}
           fill="none"
           stroke={getColor()}
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          className="origin-center transition-all duration-1000 ease-out"
-          style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
+          strokeDashoffset={dashOffset}
+          className="transition-all duration-500 ease-out"
+          style={{
+            filter: `drop-shadow(0 0 8px ${getColor()}50)`
+          }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center pt-4">
-        <span className="text-4xl font-bold" style={{ color: getColor() }}>
+      
+      {/* Center content */}
+      <div className="relative z-10 flex flex-col items-center justify-center">
+        <span 
+          className="text-5xl font-bold transition-colors duration-300"
+          style={{ color: getColor() }}
+        >
           {animatedScore}
         </span>
         <span className="text-sm text-muted-foreground mt-1">{getLabel()}</span>
